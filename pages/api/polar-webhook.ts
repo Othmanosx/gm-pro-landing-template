@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Webhook } from "standardwebhooks";
 import { db } from "../../lib/firebaseAdmin";
+import { PRODUCT_IDS } from "../../lib/polarProducts";
 import { FieldValue } from "firebase-admin/firestore";
 
 // Disable body parsing so we can verify the raw body signature
@@ -117,6 +118,12 @@ export default async function handler(
     event = JSON.parse(rawBody);
   } catch {
     res.status(400).json({ error: "Invalid JSON" });
+    return;
+  }
+
+  // The Polar organization also sells other apps, and its events all arrive here.
+  if (!Object.values(PRODUCT_IDS).includes(event.data?.product_id)) {
+    res.status(200).json({ received: true });
     return;
   }
 

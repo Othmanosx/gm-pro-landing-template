@@ -1,13 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { createPolar } from "@polar-sh/sdk/2026-10";
-
-type Plan = "monthly" | "yearly" | "lifetime";
-
-const PRODUCT_IDS: Record<Plan, string> = {
-  monthly: process.env.POLAR_MONTHLY_PRODUCT_ID!,
-  yearly: process.env.POLAR_YEARLY_PRODUCT_ID!,
-  lifetime: process.env.POLAR_LIFETIME_PRODUCT_ID!,
-};
+import { PRODUCT_IDS, type Plan } from "../../lib/polarProducts";
 
 export default async function handler(
   req: NextApiRequest,
