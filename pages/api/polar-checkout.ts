@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { Polar } from "@polar-sh/sdk";
+import { createPolar } from "@polar-sh/sdk/2026-10";
 
 type Plan = "monthly" | "yearly" | "lifetime";
 
@@ -26,16 +26,16 @@ export default async function handler(
   }
 
   try {
-    const polar = new Polar({
+    const polar = createPolar({
       accessToken: process.env.POLAR_ACCESS_TOKEN!,
-      server:
+      environment:
         process.env.POLAR_MODE === "production" ? "production" : "sandbox",
-      timeoutMs: 30000,
+      timeout: 30,
     });
 
     const checkout = await polar.checkouts.create({
       products: [PRODUCT_IDS[plan]],
-      successUrl: `${process.env.NEXT_PUBLIC_BASE_URL || "https://better-chat.vercel.app"}/success`,
+      success_url: `${process.env.NEXT_PUBLIC_BASE_URL || "https://better-chat.vercel.app"}/success`,
       // Polar copies checkout metadata onto the resulting order and subscription.
       metadata: {
         subscriptionType: plan === "lifetime" ? "lifetime" : "subscription",
@@ -44,7 +44,7 @@ export default async function handler(
       },
     });
 
-    res.redirect(302, checkout.url!);
+    res.redirect(302, checkout.url);
   } catch (err) {
     console.error("[polar-checkout]", err);
     res.status(500).json({ error: "Failed to create checkout session" });
